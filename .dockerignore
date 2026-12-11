@@ -1,0 +1,10 @@
+.git
+.env
+data/
+backup/
+config/logic.json
+rewards.json
+ranking_config.json
+ranking_rewards.json
+node_modules/
+*.md
