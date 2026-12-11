@@ -1,0 +1,24 @@
+services:
+  discord-bot:
+    build: .
+    container_name: discord-level-bot
+    restart: always
+    stop_grace_period: 1m
+    environment:
+      TZ: Asia/Tokyo
+    env_file:
+      - .env
+    volumes:
+      # 設定ファイルはすべてマウントする（コードはイメージに焼き込み）。
+      # 各 example ファイルをコピーして実ファイルを作成しておくこと。
+      - ./config/logic.json:/usr/src/app/config/logic.json:ro
+      - ./rewards.json:/usr/src/app/rewards.json:ro
+      - ./ranking_config.json:/usr/src/app/ranking_config.json:ro
+      - ./ranking_rewards.json:/usr/src/app/ranking_rewards.json:ro
+      - ./data:/usr/src/app/data
+      - ./backup:/usr/src/app/backup
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
