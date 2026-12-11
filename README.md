@@ -101,6 +101,22 @@ XP計算の係数はすべてここで調整できます。example の値は動�
 
 ランキングID（`ranking_config.json` の `id`）ごとに、順位範囲（`min`〜`max`）と付与ロールIDを定義します。範囲外になった保持者からは自動で剥奪されます。
 
+## 更新手順
+
+本番ディレクトリで `./update.sh` を実行すると、最新 main を取得してコードだけ同期し（`.env`、`data/`、`backup/`、`config/logic.json`、報酬・ランキング設定、`docker-compose.override.yml` は保持）、再ビルド・再起動してログ末尾を表示します。
+
+### rootless Docker で SQLITE_READONLY になる場合
+
+Dockerfile は非 root（`USER node`）で実行しますが、rootless Docker では UID マッピングの都合で、ホスト側ユーザー所有の `data/` にコンテナ内ユーザーが書けず `SQLITE_READONLY` になることがあります。その場合は本番ディレクトリに `docker-compose.override.yml` を置いてください（`update.sh` の同期対象外なので消えません）。
+
+```yaml
+services:
+  discord-bot:
+    user: "0:0"
+```
+
+rootless Docker ではコンテナ内の root はホスト側の実行ユーザーにマッピングされるため、ホスト側で root 権限になるわけではありません。
+
 ## 既知の課題
 
 - XPのメモリキャッシュとDB書き込みの競合対策は簡易的なもので、同時多発的な更新でXPが消失する可能性があります
